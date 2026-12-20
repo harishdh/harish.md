@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A factory where every unit is different</title>
+<meta name="author" content="Harish Doddala">
+<meta name="description" content="In a real factory, differences are defects. In software, differences are the whole point. A short note on &quot;software factories&quot;, coding agents, and building a fast, safe feedback loop.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#fcfbf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161513" media="(prefers-color-scheme: dark)">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="A factory where every unit is different">
+<meta property="og:description" content="In a real factory, differences are defects. In software, differences are the whole point. A short note on software factories, coding agents, and feedback loops.">
+<meta property="og:image" content="https://harish.md/images/graphic-1-og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Car Factory: identical cars on a conveyor belt. Software Factory: a car, a submarine, a winged bicycle, and a toaster on a conveyor belt.">
+<meta property="og:url" content="https://harish.md/">
+<meta property="og:site_name" content="Harish Doddala">
+<meta property="article:author" content="Harish Doddala">
+<meta property="article:published_time" content="2026-12-19">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@harishd">
+<meta name="twitter:creator" content="@harishd">
+<meta name="twitter:title" content="A factory where every unit is different">
+<meta name="twitter:description" content="In a real factory, differences are defects. In software, differences are the whole point.">
+<meta name="twitter:image" content="https://harish.md/images/graphic-1-og.jpg">
+
+<style>
+  :root {
+    --bg: #fcfbf8;
+    --fg: #23211d;
+    --muted: #6f6a61;
+    --rule: #e3dfd6;
+    --border: #dcd7cc;
+    --link: #1f4f8f;
+    --figbg: #f6f4ee;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161513;
+      --fg: #e6e2da;
+      --muted: #a39d92;
+      --rule: #2e2c28;
+      --border: #3a3732;
+      --link: #8fb4ea;
+      --figbg: #1e1d1a;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, "Times New Roman", serif;
+    font-size: 1.1875rem;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  main { max-width: 680px; margin: 0 auto; padding: 3.5rem 1.25rem 4rem; }
+  h1, h2, h3, .byline, figcaption, footer {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+  }
+  h1 {
+    font-size: 2.25rem;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    font-weight: 700;
+    margin: 0 0 0.6rem;
+  }
+  .byline { color: var(--muted); font-size: 0.95rem; margin: 0 0 2.4rem; }
+  h2 { font-size: 1.5rem; line-height: 1.3; margin: 2.8rem 0 0.9rem; letter-spacing: -0.01em; }
+  h3 { font-size: 1.2rem; line-height: 1.35; margin: 2.2rem 0 0.7rem; }
+  p { margin: 0 0 1.2rem; }
+  ol { padding-left: 1.4rem; margin: 0 0 1.2rem; }
+  li { margin: 0 0 0.45rem; padding-left: 0.2rem; }
+  a { color: var(--link); text-underline-offset: 0.15em; }
+  figure { margin: 2.2rem 0 2.4rem; }
+  figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--figbg);
+  }
+  figcaption {
+    color: var(--muted);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    margin-top: 0.6rem;
+    text-align: center;
+  }
+  footer {
+    margin-top: 3.5rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--rule);
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  footer a { color: var(--muted); }
+  footer a:hover { color: var(--fg); }
+  @media (max-width: 480px) {
+    body { font-size: 1.1rem; }
+    h1 { font-size: 1.85rem; }
+    main { padding-top: 2.2rem; }
+  }
+</style>
+</head>
+<body>
+<main>
+<article>
+  <header>
+    <h1>A factory where every unit is different</h1>
+    <p class="byline">Harish Doddala &middot; December 2026</p>
+  </header>
+
+  <p>Everyone is talking about &ldquo;software factories&rdquo; right now. When coding agents run in the background&mdash;picking up tickets, writing patches, opening PRs&mdash;it starts to look like an automated assembly line.</p>
+
+  <p>There&rsquo;s a catch in the metaphor.</p>
+
+  <p>In a Toyota plant, every Camry is supposed to come off the line identical. If car #4,102 is different from car #4,101, something broke. In a real factory, differences are defects.</p>
+
+  <p>In software, differences are the whole point. We aren&rsquo;t stamping out identical copies of the same binary&mdash;computers already do that for free. We&rsquo;re constantly introducing new features and new behaviors into a live system.</p>
+
+  <figure>
+    <img src="images/graphic-1-factory-comparison.webp" width="1280" height="720" alt="Top: a car factory conveyor belt carrying four identical blue cars. Bottom: a software factory conveyor belt carrying a small car, a yellow submarine, a winged bicycle, and a smiling toaster." fetchpriority="high" decoding="async">
+    <figcaption>In a car factory, differences are defects. In software, differences are the whole point.</figcaption>
+  </figure>
+
+  <h2>A better analogy: a test kitchen</h2>
+
+  <p>In a test kitchen, every dish is different by design. What stays repeatable isn&rsquo;t the dish&mdash;it&rsquo;s the setup around it: prep, temperature checks, tasting spoons, and a clean way to pull a bad dish before it reaches a table.</p>
+
+  <p>Software has both kinds of work. Routine dependency bumps and security patches really are assembly-line work, and agents already handle them well. Most product work looks more like the test kitchen: change a billing rule or a checkout flow, and you don&rsquo;t fully know what you built until real users and real data hit it. That&rsquo;s why teams pushing hardest on coding agents&mdash;like Stripe with its guardrails, and what we&rsquo;re building at Harness around automated verification and containment&mdash;invest just as much in verification as in writing code.</p>
+
+  <h2>Three reasons this difference actually matters</h2>
+
+  <h3>1. Uneven work jams up the queue</h3>
+
+  <p>On a uniform assembly line, keeping every station 90% busy feels efficient. With coding agents, a two-line typo fix lands right next to a sprawling multi-service refactor. When reviewers and CI pipelines are already packed, that mix causes wait times to snowball. You can generate code twice as fast and still ship slower because everything piles up downstream. You need breathing room in the system, not 100% busyness.</p>
+
+  <h3>2. Code is easy to undo; production data isn&rsquo;t</h3>
+
+  <p>When an agent can rewrite a function in ten seconds, code starts to feel disposable&mdash;and mostly, it is. Real production state isn&rsquo;t. Databases, billing records, customer habits, and permissions don&rsquo;t cleanly reset when you revert a commit. Rewriting a billing function takes seconds; cleaning up wrong charges takes days. Cheaper code makes the boundary between disposable code and durable data the most important place to watch.</p>
+
+  <figure>
+    <img src="images/graphic-2-flow-vs-stock.webp" width="1152" height="864" alt="A faucet labeled &quot;Code (cheap flow)&quot; pours water into a large tangled mass of pipes, gears, and database cylinders labeled &quot;Production State (sticky stock)&quot;." loading="lazy" decoding="async">
+    <figcaption>Code is easy to undo; production data isn&rsquo;t.</figcaption>
+  </figure>
+
+  <h3>3. Checklists can&rsquo;t catch every surprise</h3>
+
+  <p>On a car line, quality control is a checklist because you already know how a door hinge can fail. When agents generate novel code paths and edge cases, pre-merge checks can&rsquo;t anticipate everything that might break in reality. What matters just as much is how fast you notice something weird in production, limit the damage (like flipping a feature flag off for one region), and turn that surprise into an automated check so it doesn&rsquo;t happen twice.</p>
+
+  <figure>
+    <img src="images/graphic-3-checklist-vs-control.webp" width="1280" height="720" alt="Left, &quot;Static Checklist&quot;: an inspector with a clipboard beside a machine of meshing gears. Right, &quot;Feedback Loop&quot;: a conveyor with detect and flag-off stations diverting to an &quot;Isolate&quot; bin, with a return arrow labeled &quot;Learn&quot;." loading="lazy" decoding="async">
+    <figcaption>Static pre-merge checklists struggle with novel behaviors; feedback loops detect, isolate, and learn.</figcaption>
+  </figure>
+
+  <h2>What to measure instead of raw PR count</h2>
+
+  <p>If every change is different, counting raw PRs blurs tiny safe tweaks with risky changes. Three simpler signals are more honest:</p>
+
+  <ol>
+    <li><strong>Changes that stick:</strong> how many reach production and stay without being rolled back?</li>
+    <li><strong>Time to containment:</strong> how fast is a bad change isolated once it shows up?</li>
+    <li><strong>Learning speed:</strong> how quickly does a production surprise become an automated check?</li>
+  </ol>
+
+  <p>We aren&rsquo;t building a plant that stamps out identical cars. We&rsquo;re building a fast, safe feedback loop&mdash;one with enough breathing room, verification, and containment to ship more ambitious changes without losing control.</p>
+</article>
+
+<footer>
+  <a href="https://x.com/harishd" rel="me">Harish on X</a> &middot;
+  <a href="https://www.linkedin.com/pulse/factory-where-every-unit-different-harish-doddala-5jvjc/" rel="me">Also on LinkedIn</a>
+</footer>
+</main>
+</body>
+</html>
